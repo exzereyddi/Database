@@ -3520,6 +3520,96 @@ window.DATABASE_JSON = {
       "steamID": "STEAM_0:0:460048203",
       "hacks": "BLUE MONDAY",
       "description": "К этому аккаунту имеет доступ игрок little"
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:0:1885563",
+      "hacks": "",
+      "description": "бомж с читом проебывал с раном"
+    },
+    {
+      "nickname": "staterx",
+      "steamID": "STEAM_0:0:24062627",
+      "hacks": "",
+      "description": "Ютубер"
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:1:237484023",
+      "hacks": "",
+      "description": "Twink for STEAM_0:1:784069567"
+    },
+    {
+      "nickname": "elizabeth",
+      "steamID": "STEAM_0:1:784069567",
+      "hacks": "",
+      "description": "второй ник 4rage"
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:0:360036357",
+      "hacks": "",
+      "description": "Twink for STEAM_0:1:577161942"
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:1:360209180",
+      "hacks": "",
+      "description": "возможные ники artem2013 / rikitiki102. Играет с каким-то читом"
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:1:400134096",
+      "hacks": "BLUE MONDAY",
+      "description": ""
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:1:430333586",
+      "hacks": "HPP",
+      "description": ""
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:1:518559831",
+      "hacks": "",
+      "description": "Twink for STEAM_0:1:102528403"
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:0:609844201",
+      "hacks": "",
+      "description": "Забанился античитом"
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:1:644014205",
+      "hacks": "",
+      "description": "Twink for STEAM_0:1:4562823"
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:1:768989466",
+      "hacks": "HPP",
+      "description": ""
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:1:775723776",
+      "hacks": "",
+      "description": "Twink for STEAM_0:1:529961311"
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:0:781009707",
+      "hacks": "",
+      "description": "Twink for STEAM_0:0:807378725"
+    },
+    {
+      "nickname": "",
+      "steamID": "STEAM_0:1:862667251",
+      "hacks": "RAGE STRAFE",
+      "description": ""
     }
   ]
 };
