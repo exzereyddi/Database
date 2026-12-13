@@ -1,0 +1,2 @@
+National flag PNG files downloaded from https://flagcdn.com/w40/{country-code}.png on 2026-12-13.
+These files are bundled locally; the page makes no request to FlagCDN.

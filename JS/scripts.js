@@ -217,21 +217,19 @@ function emojiFlagToCountryCode(emoji) {
 }
 
 function renderFlag(emoji) {
-  if (!emoji || emoji === '—') return '—';
-  if (IS_FIREFOX) return emoji;
   const code = emojiFlagToCountryCode(emoji);
-  if (!code) return emoji;
-  const tooltip = COUNTRY_TOOLTIPS[emoji] || '';
-  return `<img src="https://fungun.net/ecd/img/country/${code}.png" alt="${
-      emoji}" title="${tooltip}" class="country-flag-img" />`;
+  if (!code) return '—';
+  const name = COUNTRY_TOOLTIPS[emoji] || code.toUpperCase();
+  return `<img src="assets/flags/${code}.png?v=2" alt="${name}" title="${name}" width="20" height="14" class="country-flag-img" />`;
 }
 
 class PlayersDatabase {
   constructor() {
     this.sortFilters = {hack: '', description: '', alpha: '', country: ''};
-    this.exactSteamIdMatch = true;
     this.currentQuery = '';
     this.openGroupId = null;
+    this.pageIndex = 0;
+    this.pageSize = 40;
     this.avatarCache = new Map();
 
     this.waitForDatabase()
@@ -294,11 +292,7 @@ class PlayersDatabase {
       opt.value = c;
       const code = emojiFlagToCountryCode(c);
       const name = COUNTRY_TOOLTIPS[c] || 'Неизвестная страна';
-      if (IS_FIREFOX || !code) {
-        opt.textContent = `${c} ${name}`;
-      } else {
-        opt.textContent = `[${code.toUpperCase()}] ${name}`;
-      }
+      opt.textContent = name;
       countrySelect.appendChild(opt);
     });
   }
@@ -328,32 +322,21 @@ class PlayersDatabase {
 
   fetchDatabaseLastModified() {
     const el = document.getElementById('dbLastUpdated');
-    if (!el) return;
-
-    fetch('JS/database.js', {method: 'HEAD', cache: 'no-cache'})
-        .then(response => {
-          const lastModified = response.headers.get('Last-Modified');
-          if (lastModified) {
-            const date = new Date(lastModified);
-            const day = String(date.getDate()).padStart(2, '0');
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const year = date.getFullYear();
-            const hours = String(date.getHours()).padStart(2, '0');
-            const minutes = String(date.getMinutes()).padStart(2, '0');
-            el.textContent = `${day}.${month}.${year} ${hours}:${minutes}`;
-          } else {
-            el.textContent = 'нет данных';
-          }
-        })
-        .catch(() => {
-          el.textContent = 'нет данных';
-        });
+    if (el) el.textContent = (DATABASE_JSON.lastUpdated || '2026-11-28').split('-').reverse().join('.');
   }
 
   /* ===== STEAM AVATARS ===== */
 
   loadAvatar(steamId64, imgElement) {
     if (!steamId64) return;
+
+    const savedAvatar = window.STEAM_AVATARS?.[steamId64];
+    if (savedAvatar) {
+      imgElement.src = savedAvatar;
+      imgElement.classList.add('avatar-loaded');
+      return;
+    }
+    if (window.STEAM_AVATARS) return;
 
     if (this.avatarCache.has(steamId64)) {
       const cached = this.avatarCache.get(steamId64);
@@ -511,7 +494,7 @@ class PlayersDatabase {
     document.querySelectorAll('.twink-row')
         .forEach(r => r.classList.remove('twink-row-visible'));
     document.querySelectorAll('.twink-toggle')
-        .forEach(t => t.classList.remove('twink-toggle-open'));
+        .forEach(t => { t.classList.remove('twink-toggle-open'); t.setAttribute('aria-expanded', 'false'); });
     this.openGroupId = null;
   }
 
@@ -525,6 +508,7 @@ class PlayersDatabase {
         document.querySelector(`.twink-toggle[data-group="${groupId}"]`);
     if (toggle) toggle.classList.add('twink-toggle-open');
     this.openGroupId = groupId;
+    if (toggle) toggle.setAttribute('aria-expanded', 'true');
   }
 
   /* ===== THEME ===== */
@@ -537,9 +521,13 @@ class PlayersDatabase {
       document.body.classList.toggle('light-theme');
       const isDark = document.body.classList.contains('dark-theme');
       icon.className = isDark ? 'fas fa-moon' : 'fas fa-sun';
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      localStorage.setItem('hns-theme-' + document.body.dataset.design, isDark ? 'dark' : 'light');
     });
-    const saved = localStorage.getItem('theme');
+    const saved = localStorage.getItem('hns-theme-' + document.body.dataset.design);
+    if (saved === 'dark') {
+      document.body.classList.remove('light-theme');
+      document.body.classList.add('dark-theme');
+    }
     if (saved === 'light') {
       document.body.classList.remove('dark-theme');
       document.body.classList.add('light-theme');
@@ -552,8 +540,7 @@ class PlayersDatabase {
   initSearch() {
     const input = document.getElementById('searchInput');
     const clearBtn = document.getElementById('clearSearch');
-    const counter = document.getElementById('searchCounter');
-    const maxLen = 50;
+    const maxLen = 30;
     const updateClear = () => {
       const has = input.value.trim().length > 0;
       clearBtn.style.opacity = has ? '1' : '0.3';
@@ -562,14 +549,12 @@ class PlayersDatabase {
     input.addEventListener('input', (e) => {
       if (e.target.value.length > maxLen)
         e.target.value = e.target.value.slice(0, maxLen);
-      if (counter) counter.textContent = `${e.target.value.length}/${maxLen}`;
       this.search(e.target.value);
       updateClear();
     });
     clearBtn.addEventListener('click', () => {
       if (input.value.trim().length === 0) return;
       input.value = '';
-      if (counter) counter.textContent = `0/${maxLen}`;
       this.search('');
       input.blur();
       updateClear();
@@ -580,76 +565,22 @@ class PlayersDatabase {
   /* ===== SORT ===== */
 
   initSortControls() {
-    const sortToggle = document.getElementById('sortToggle');
-    const sortModal = document.getElementById('sortModal');
-    const closeSortModal = document.getElementById('closeSortModal');
-    const applySortBtn = document.getElementById('applySortBtn');
-    const resetSortBtn = document.getElementById('resetSortBtn');
-
-    const open = () => {
-      if (!sortModal) return;
-      sortModal.classList.add('active');
-      document.body.style.overflow = 'hidden';
-      const ids = {
-        hackFilter: 'hack',
-        descFilter: 'description',
-        alphaSort: 'alpha',
-        countryFilter: 'country'
-      };
-      Object.entries(ids).forEach(([id, key]) => {
-        const el = document.getElementById(id);
-        if (el) el.value = this.sortFilters[key] || '';
+    for (const [id, key] of [['hackFilter','hack'], ['countryFilter','country'], ['descFilter','description']]) {
+      document.getElementById(id).addEventListener('change', event => {
+        this.sortFilters[key] = event.target.value;
+        this.applySorting();
       });
-      const ex = document.getElementById('exactSteamId');
-      if (ex) ex.checked = this.exactSteamIdMatch;
-    };
-    const close = () => {
-      if (sortModal) {
-        sortModal.classList.remove('active');
-        document.body.style.overflow = '';
-      }
-    };
-
-    sortToggle && sortToggle.addEventListener('click', open);
-    closeSortModal && closeSortModal.addEventListener('click', close);
-    sortModal && sortModal.addEventListener('click', (e) => {
-      if (e.target === sortModal) close();
-    });
-
-    applySortBtn && applySortBtn.addEventListener('click', () => {
-      this.sortFilters.hack =
-          (document.getElementById('hackFilter') || {}).value || '';
-      this.sortFilters.description =
-          (document.getElementById('descFilter') || {}).value || '';
-      this.sortFilters.alpha =
-          (document.getElementById('alphaSort') || {}).value || '';
-      this.sortFilters.country =
-          (document.getElementById('countryFilter') || {}).value || '';
-      this.exactSteamIdMatch =
-          (document.getElementById('exactSteamId') || {}).checked || false;
-      this.applySorting();
-      close();
-    });
-
-    resetSortBtn && resetSortBtn.addEventListener('click', () => {
-      ['hackFilter', 'descFilter', 'alphaSort', 'countryFilter'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      const ex = document.getElementById('exactSteamId');
-      if (ex) ex.checked = false;
-      this.sortFilters = {hack: '', description: '', alpha: '', country: ''};
-      this.exactSteamIdMatch = false;
-      this.applySorting();
-    });
+    }
   }
 
   initResetSortTable() {
     const btn = document.getElementById('resetSortTable');
     if (!btn) return;
     btn.addEventListener('click', () => {
+      this.steamSort = null;
+      this.quickVacOnly = false;
+      this.quickProofOnly = false;
       this.sortFilters = {hack: '', description: '', alpha: '', country: ''};
-      this.exactSteamIdMatch = false;
       this.applySorting();
       btn.blur();
     });
@@ -745,6 +676,7 @@ class PlayersDatabase {
   }
 
   parseChangelog(markdown) {
+    markdown = markdown.replace(/\r\n?/g, '\n');
     const updatesMatch = markdown.match(
         /## 📝 Обновления\s*\n([\s\S]*?)(?=\n---|\n## [^#]|$)/);
     if (!updatesMatch) return '<p>Обновления не найдены.</p>';
@@ -861,7 +793,7 @@ class PlayersDatabase {
     });
     if (cnccc > 0)
       html +=
-          `<div class="stat-item"><span class="stat-label">❓ Без страны</span><span class="stat-value">${
+          `<div class="stat-item"><span class="stat-label">Без страны</span><span class="stat-value">${
               cnccc} (${
               (cnccc / cheatersCount * 100).toFixed(1)}%)</span></div>`;
     html += `</div></section>`;
@@ -876,7 +808,7 @@ class PlayersDatabase {
     });
     if (noCC > 0)
       html +=
-          `<div class="stat-item"><span class="stat-label">❓ Без страны</span><span class="stat-value">${
+          `<div class="stat-item"><span class="stat-label">Без страны</span><span class="stat-value">${
               noCC} (${(noCC / totalPlayers * 100).toFixed(1)}%)</span></div>`;
     html += `</div></section>`;
 
@@ -901,7 +833,7 @@ class PlayersDatabase {
         });
         if (data.noCountry > 0)
           html +=
-              `<div class="hack-country-item"><span class="hack-country-label">❓ Без страны</span><span class="hack-country-value">${
+              `<div class="hack-country-item"><span class="hack-country-label">Без страны</span><span class="hack-country-value">${
                   data.noCountry} (${
                   (data.noCountry / data.total * 100)
                       .toFixed(1)}%)</span></div>`;
@@ -975,7 +907,9 @@ class PlayersDatabase {
               s = (p.steamID ?? '').toLowerCase();
         const h = (p.hacks ?? '').toLowerCase(),
               d = (p.description ?? '').toLowerCase();
-        const sm = this.exactSteamIdMatch ? s === q : s.includes(q);
+        const normalizedSid = s.replace(/^steam_[01]:/, 'steam_0:');
+        const normalizedQuery = q.replace(/^steam_[01]:/, 'steam_0:');
+        const sm = normalizedSid.includes(normalizedQuery);
         return n.includes(q) || h.includes(q) || d.includes(q) || sm;
       });
     }
@@ -1000,7 +934,9 @@ class PlayersDatabase {
             s = (p.steamID ?? '').toLowerCase();
       const h = (p.hacks ?? '').toLowerCase(),
             d = (p.description ?? '').toLowerCase();
-      const sm = this.exactSteamIdMatch ? s === q : s.includes(q);
+      const normalizedSid = s.replace(/^steam_[01]:/, 'steam_0:');
+      const normalizedQuery = q.replace(/^steam_[01]:/, 'steam_0:');
+      const sm = normalizedSid.includes(normalizedQuery);
       return n.includes(q) || h.includes(q) || d.includes(q) || sm;
     });
 
@@ -1033,6 +969,9 @@ class PlayersDatabase {
           p => (p['country residence'] || '').toString().trim() ===
               this.sortFilters.country);
 
+    if (this.quickVacOnly) result = result.filter(p => p.vac_banned === true);
+    if (this.quickProofOnly) result = result.filter(p => (p.proofs || '').trim() !== '');
+
     if (this.sortFilters.alpha === 'asc')
       result.sort(
           (a, b) => (a.nickname || '')
@@ -1052,10 +991,13 @@ class PlayersDatabase {
       return 0;
     });
 
+    if (this.steamSort) result = this.sortBySteam(result);
     this.filteredPlayers = result;
+    this.pageIndex = 0;
     this.openGroupId = null;
     this.renderTable();
     this.updateStats();
+    this.syncQuickControls();
   }
 
   /* ===== RENDER ===== */
@@ -1064,11 +1006,17 @@ class PlayersDatabase {
     const tbody = document.getElementById('playersTableBody');
     tbody.innerHTML = '';
     if (this.filteredPlayers.length === 0) {
+      this.renderPagination(0);
       tbody.innerHTML =
           '<tr><td colspan="5" class="no-results">Ничего не найдено 😔</td></tr>';
       return;
     }
-    const groups = this.buildGroups(this.filteredPlayers);
+    let allGroups = this.buildGroups(this.filteredPlayers);
+    if (this.steamSort) allGroups = this.sortBySteam(allGroups, entry => entry.player);
+    const pageCount = Math.max(1, Math.ceil(allGroups.length / this.pageSize));
+    this.pageIndex = Math.min(this.pageIndex, pageCount - 1);
+    const groups = allGroups.slice(this.pageIndex * this.pageSize, (this.pageIndex + 1) * this.pageSize);
+    this.renderPagination(allGroups.length);
     const fragment = document.createDocumentFragment();
     const avatarsToLoad = [];
 
@@ -1079,6 +1027,8 @@ class PlayersDatabase {
         if (nickWrapper) {
           const btn = document.createElement('button');
           btn.className = 'twink-toggle';
+          btn.setAttribute('aria-expanded', 'false');
+          btn.setAttribute('aria-label', 'Показать или скрыть связанные аккаунты');
           btn.setAttribute('data-group', entry.groupId);
           btn.title = `Показать ${entry.twinks.length} твинк${
               this.twinkSuffix(entry.twinks.length)}`;
@@ -1112,12 +1062,96 @@ class PlayersDatabase {
     });
   }
 
+
+
+
+  sortBySteam(items, playerOf = item => item) {
+    const direction = this.steamSort === 'asc' ? 1 : -1;
+    const accountOf = item => {
+      const sid = (playerOf(item).steamID || '').trim();
+      if (!/^STEAM_\d+:[01]:\d+$/i.test(sid)) return null;
+      const converted = this.steamIdToSteamId64(sid);
+      return converted ? BigInt(converted) : null;
+    };
+    return items.map(item => ({item, account:accountOf(item)})).sort((a,b) => {
+      if (a.account === null) return b.account === null ? 0 : 1;
+      if (b.account === null) return -1;
+      return (a.account < b.account ? -1 : a.account > b.account ? 1 : 0) * direction;
+    }).map(entry => entry.item);
+  }
+
+  syncColumnSort() {
+    for (const [key, direction] of [['steam', this.steamSort], ['nickname', this.sortFilters.alpha]]) {
+      const button = document.querySelector(`[data-column-sort="${key}"]`);
+      if (!button) continue;
+      const th = button.closest('th');
+      th.setAttribute('aria-sort', direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none');
+      button.querySelector('.sort-indicator').textContent = direction === 'asc' ? '↑' : direction === 'desc' ? '↓' : '↕';
+      button.classList.toggle('is-sorted', !!direction);
+      const label = key === 'steam' ? 'Steam ID' : 'Никнейм';
+      const order = key === 'steam' ? (direction === 'asc' ? 'старые → новые' : 'новые → старые') : (direction === 'asc' ? 'А → Я' : 'Я → А');
+      button.title = direction ? `${label}: ${order}. Нажмите, чтобы изменить порядок` : `Сортировать по ${label === 'Steam ID' ? 'номеру Steam-аккаунта' : 'нику'}`;
+      button.setAttribute('aria-label', button.title);
+    }
+  }
+
+  syncQuickControls() {
+    document.querySelectorAll('[data-quick]').forEach(button => {
+      const active = this.sortFilters.hack === button.dataset.quick;
+      button.classList.toggle('selected', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    document.querySelectorAll('[data-country]').forEach(button => {
+      const active = this.sortFilters.country === button.dataset.country;
+      button.classList.toggle('selected', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    const countries = document.getElementById('countryFilter');
+    if (countries) countries.value = this.sortFilters.country;
+    const hacks = document.getElementById('hackFilter');
+    if (hacks) hacks.value = this.sortFilters.hack;
+    for (const [selector, active] of [['[data-vac]',this.quickVacOnly],['[data-proof]',this.quickProofOnly]]) {
+      const button = document.querySelector(selector);
+      if (button) { button.classList.toggle('selected', !!active); button.setAttribute('aria-pressed', String(!!active)); }
+    }
+    document.getElementById('descFilter').value = this.sortFilters.description;
+    this.syncColumnSort();
+    window.refreshCustomSelects?.();
+    window.HNSI18N?.refresh();
+  }
+
+  renderPagination(total) {
+    const host = document.getElementById('pagination');
+    if (!host) return;
+    const count = Math.max(1, Math.ceil(total / this.pageSize));
+    const start = total ? this.pageIndex * this.pageSize + 1 : 0;
+    const end = Math.min(total, (this.pageIndex + 1) * this.pageSize);
+    host.innerHTML = `<span class="page-summary">${start}–${end} из ${total} групп игроков</span>
+      <div class="page-controls"><button type="button" data-page="prev" aria-label="Предыдущая страница" ${this.pageIndex === 0 ? 'disabled' : ''}>←</button>
+      <span class="page-position" aria-live="polite">${this.pageIndex + 1} / ${count}</span>
+      <button type="button" data-page="next" aria-label="Следующая страница" ${this.pageIndex >= count - 1 ? 'disabled' : ''}>→</button></div>`;
+    host.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+      this.collapseAllGroups();
+      this.pageIndex += button.dataset.page === 'next' ? 1 : -1;
+      this.renderTable();
+      document.getElementById('catalog').scrollIntoView({block: 'start'});
+      document.querySelector(`[data-page="${button.dataset.page}"]`)?.focus({preventScroll:true});
+    }));
+  }
+
   twinkSuffix(n) {
     const l2 = n % 100, l1 = n % 10;
     if (l2 >= 11 && l2 <= 19) return 'ов';
     if (l1 === 1) return '';
     if (l1 >= 2 && l1 <= 4) return 'а';
     return 'ов';
+  }
+
+  renderCheats(value) {
+    if (!value || value.trim() === '—') return '—';
+    return value.split(',').map(name => name.trim()).filter(Boolean).map(name => {
+      return this.escapeHtml(name);
+    }).join(', ');
   }
 
   getOrDash(v) {
@@ -1140,7 +1174,7 @@ class PlayersDatabase {
     const hasSid = rawSid.length > 0;
     const sid64 = hasSid ? this.steamIdToSteamId64(rawSid) : '';
     const profileUrl =
-        sid64 ? `http://steamcommunity.com/profiles/${sid64}` : '';
+        sid64 ? `https://steamcommunity.com/profiles/${sid64}` : '';
 
     const avatarId = sid64 ? `avatar-${sid64}` : '';
     const avatarHtml = sid64 ?
@@ -1157,20 +1191,16 @@ const vacBadgeHtml = isVacBanned ?
 const sidHtml = hasSid ?
     `<td class="steamid steamid-filled">
       <div class="steamid-row">
-        <span class="steamid-text">${this.escapeHtml(rawSid)}</span>${vacBadgeHtml}
+        ${profileUrl ? `<a class="steamid-text steamid-link" href="${profileUrl}" target="_blank" rel="noopener noreferrer" title="Открыть профиль Steam">${this.escapeHtml(rawSid)}</a>` : `<span class="steamid-text">${this.escapeHtml(rawSid)}</span>`}${vacBadgeHtml}
       </div>
-      ${
-        profileUrl ?
-            `<div class="steam-profile-btn-container"><a href="${
-                profileUrl}" target="_blank" rel="noopener noreferrer" class="steam-profile-btn" title="Открыть профиль Steam"><i class="fab fa-steam"></i><span>Профиль</span></a></div>` :
-            ''}
+
     </td>` :
     `<td class="steamid steamid-empty"><span class="steamid-value">—</span></td>`;
 
     const hasProofs = player.proofs && player.proofs.trim() !== '';
     const hacksHtml = `<td class="hacks-text"><div class="hacks-content">
         <span class="hacks-value">${
-        this.escapeHtml(this.getOrDash(hacksText))}</span>
+        this.renderCheats(hacksText)}</span>
         ${
         hasProofs ?
             `<div class="proof-btn-container"><a href="${
@@ -1291,4 +1321,42 @@ document.addEventListener('keydown', (e) => {
         });
     if (dbInstance) dbInstance.collapseAllGroups();
   }
+});
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await Promise.resolve();
+  const players = DATABASE_JSON.players;
+  const totals = {
+    accounts: players.length,
+    vac: players.filter(p => p.vac_banned === true).length,
+    countries: new Set(players.map(p => p['country residence']).filter(p => p && p !== '—')).size,
+    proofs: players.filter(p => (p.proofs || '').trim()).length
+  };
+  document.querySelectorAll('[data-total]').forEach(el => {el.textContent = totals[el.dataset.total];});
+  document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.open)?.click()));
+
+  const setFilter = (key,value) => { dbInstance.sortFilters[key]=value; dbInstance.applySorting(); };
+  document.querySelectorAll('[data-quick]').forEach(button => button.addEventListener('click', () => setFilter('hack',button.dataset.quick)));
+  document.querySelectorAll('[data-country]').forEach(button => button.addEventListener('click', () => setFilter('country',button.dataset.country)));
+  document.querySelector('[data-vac]').addEventListener('click', () => {dbInstance.quickVacOnly=!dbInstance.quickVacOnly;dbInstance.applySorting();});
+  document.querySelector('[data-proof]').addEventListener('click', () => {dbInstance.quickProofOnly=!dbInstance.quickProofOnly;dbInstance.applySorting();});
+  dbInstance.syncQuickControls();
+  const search = document.getElementById('searchInput');
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName) && !document.querySelector('.modal-overlay.active')) {e.preventDefault();search.focus();}
+  });
+  let returnFocus = null;
+  const focusable = modal => [...modal.querySelectorAll('button, a[href], input, select, [tabindex="0"]')].filter(el => !el.disabled && el.getClientRects().length);
+  document.querySelectorAll('.modal-overlay').forEach(modal => {
+    modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label',modal.querySelector('.modal-title').textContent.trim());
+    new MutationObserver(() => {
+      if (modal.classList.contains('active')) {returnFocus=document.activeElement;focusable(modal)[0]?.focus();}
+      else {returnFocus?.focus();returnFocus=null;}
+    }).observe(modal,{attributes:true,attributeFilter:['class']});
+  });
+  document.addEventListener('keydown', e => {
+    const modal=document.querySelector('.modal-overlay.active');if(!modal)return;
+    if(e.key==='Escape'){modal.querySelector('.modal-close').click();}
+    if(e.key==='Tab'){const items=focusable(modal);const first=items[0],last=items.at(-1);if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}}
+  });
 });

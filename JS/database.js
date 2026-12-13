@@ -60,12 +60,6 @@ window.DATABASE_JSON = {
       "country residence": "🇷🇺"
     },
     {
-      "nickname": "[SvaRoG] + ANTIMAT +",
-      "steamID": "",
-      "hacks": "BLUE MONDAY, STEAMID CHANGER",
-      "description": "Тупица и лицемер"
-    },
-    {
       "nickname": "[Svarog] Naruto",
       "steamID": "STEAM_0:0:14313003",
       "hacks": "",
@@ -269,7 +263,7 @@ window.DATABASE_JSON = {
       "nickname": "brieffy",
       "steamID": "STEAM_0:0:140298286",
       "hacks": "",
-      "description": "Норм игрок",
+      "description": "Норм игрок. написал прикольную песню",
       "country residence": "🇷🇺"
     },
     {
@@ -3588,7 +3582,7 @@ window.DATABASE_JSON = {
       "description": "Twink for STEAM_0:1:4562823"
     },
     {
-      "nickname": "",
+      "nickname": "RIKITIKI102",
       "steamID": "STEAM_0:1:768989466",
       "hacks": "HPP",
       "description": ""
@@ -3610,6 +3604,55 @@ window.DATABASE_JSON = {
       "steamID": "STEAM_0:1:862667251",
       "hacks": "RAGE STRAFE",
       "description": ""
+    },
+    {
+      "steamID": "STEAM_1:0:462931895",
+      "nickname": "",
+      "hacks": "",
+      "description": "фурион или хпп по рейджу"
+    },
+    {
+      "steamID": "STEAM_1:1:899025307",
+      "nickname": "",
+      "hacks": "",
+      "description": "ддранит 400 с читом"
+    },
+    {
+      "steamID": "STEAM_0:0:186171221",
+      "nickname": "",
+      "hacks": "",
+      "description": ""
+    },
+    {
+      "steamID": "STEAM_0:0:926710440",
+      "nickname": "sanek2013",
+      "hacks": "",
+      "description": "чел с читом"
+    },
+    {
+      "steamID": "STEAM_0:0:908510",
+      "nickname": "",
+      "hacks": "FURION",
+      "description": ""
+    },
+    {
+      "steamID": "STEAM_0:0:44635539",
+      "nickname": "3kkk",
+      "hacks": "HPP, BACKTRACK",
+      "description": "Чел делает еджбаги 10 из 10. Возможно БМ."
+    },
+    {
+      "steamID": "STEAM_0:1:805668029",
+      "nickname": "",
+      "hacks": "",
+      "description": "мб каленвал"
+    },
+    {
+      "steamID": "STEAM_0:0:760020616",
+      "nickname": "",
+      "hacks": "",
+      "description": "мб трейнквалити"
     }
-  ]
+  ],
+  "lastUpdated": "2026-12-13"
 };

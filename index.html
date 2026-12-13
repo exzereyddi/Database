@@ -1,88 +1,15 @@
-<!DOCTYPE html>
-<html lang="ru">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HNS-Players</title><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="original.css"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="compact.css"><link rel="stylesheet" href="01-violet.css"><link rel="stylesheet" href="refinements.css?v=3"><link rel="stylesheet" href="winter.css"></head>
+<body class="dark-theme" data-design="r2-01"><a class="skip-link" href="#searchInput">Перейти к поиску</a><main class="preview-container">
+<header class="compact-header"><div class="compact-brand"><span class="brand-mark" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc. --><path d="M320 48a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zM125.7 175.5c9.9-9.9 23.4-15.5 37.5-15.5c1.9 0 3.8 .1 5.6 .3L137.6 254c-9.3 28 1.7 58.8 26.8 74.5l86.2 53.9-25.4 88.8c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l28.7-100.4c5.9-20.6-2.6-42.6-20.7-53.9L238 299l30.9-82.4 5.1 12.3C289 264.7 323.9 288 362.7 288H384c17.7 0 32-14.3 32-32s-14.3-32-32-32H362.7c-12.9 0-24.6-7.8-29.5-19.7l-6.3-15c-14.6-35.1-44.1-61.9-80.5-73.1l-48.7-15c-11.1-3.4-22.7-5.2-34.4-5.2c-31 0-60.8 12.3-82.7 34.3L57.4 153.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l23.1-23.1zM91.2 352H32c-17.7 0-32 14.3-32 32s14.3 32 32 32h69.6c19 0 36.2-11.2 43.9-28.5L157 361.6l-9.5-6c-17.5-10.9-30.5-26.8-37.9-44.9L91.2 352z"/></svg></span><div><h1>HNS-Players</h1><div class="compact-meta"><span class="game-label">Counter-Strike 1.6</span><span class="separator">·</span><span>БД обновлена: <time id="dbLastUpdated">…</time></span></div></div></div><div class="header-tools"><button type="button" class="header-icon" id="statsToggle" title="Статистика" aria-label="Статистика"><i class="fas fa-chart-pie" aria-hidden="true"></i></button><button type="button" class="header-icon" id="faqToggle" title="О базе" aria-label="О базе"><i class="fas fa-book-open" aria-hidden="true"></i></button><button type="button" class="header-icon" id="changelogToggle" title="Обновления" aria-label="Обновления"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></button><button type="button" class="header-icon" id="themeToggle" title="Сменить тему" aria-label="Сменить тему"><i class="fas fa-moon" aria-hidden="true"></i></button><a class="header-icon source-link" title="Источник" aria-label="Источник в Telegram" href="https://t.me/originalHNS" target="_blank" rel="noopener noreferrer"><i class="fas fa-telegram-plane" aria-hidden="true"></i></a></div></header>
+<section aria-label="Поиск игроков" id="catalog"><div class="search-container"><div class="search-wrapper"><i class="search-icon fas fa-search" aria-hidden="true"></i><label class="sr-only" for="searchInput">Поиск по нику, Steam ID, читам или описанию</label><input id="searchInput" type="search" placeholder="Поиск по нику, Steam ID, читам или описанию…" maxlength="30" autocomplete="off" spellcheck="false"><button id="clearSearch" class="search-clear" type="button" title="Очистить поиск" aria-label="Очистить поиск"><i class="fas fa-xmark" aria-hidden="true"></i></button></div></div>
+<div class="filters-panel"><div class="filter-row"><span class="filter-label">Читы</span><div class="quick-tabs" role="group" aria-label="Фильтры по читам"><button type="button" data-quick="none-only" aria-pressed="false" class="">Без отметок</button><button type="button" data-quick="HPP" aria-pressed="false" class="">HPP</button><button type="button" data-quick="FURION" aria-pressed="false" class="">FURION</button><button type="button" data-quick="BLUE MONDAY" aria-pressed="false" class="">BLUE MONDAY</button><select class="filter-select" id="hackFilter" aria-label="Все читы"><option value="">Все читы</option><option value="none-only">Без отметок</option></select><div class="quick-extra"><button type="button" data-vac aria-pressed="false">VAC</button><button type="button" data-proof aria-pressed="false">С доказательствами</button></div></div></div><div class="filter-row country-row"><span class="filter-label">Страна</span><div class="quick-tabs" role="group" aria-label="Фильтры по стране"><button type="button" data-country="🇷🇺" aria-pressed="false" class="">Россия</button><button type="button" data-country="🇺🇦" aria-pressed="false" class="">Украина</button><button type="button" data-country="🇧🇾" aria-pressed="false" class="">Беларусь</button><button type="button" data-country="🇰🇿" aria-pressed="false" class="">Казахстан</button><select class="filter-select" id="countryFilter" aria-label="Все страны"><option value="">Все страны</option></select></div></div><div class="inline-filters"><div class="description-filter"><label for="descFilter">Описание</label><select id="descFilter" class="filter-select" aria-label="Фильтр по описанию"><option value="">Любое</option><option value="present-only">Есть описание</option><option value="none-only">Без описания</option></select></div><button id="resetSortTable" class="reset-filters" type="button" title="Сбросить фильтры" aria-label="Сбросить фильтры"><i class="fas fa-arrow-rotate-left" aria-hidden="true"></i><span>Сбросить</span></button></div></div>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CS 1.6 HNS-Players Database</title>
-    <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-</head>
-
-<body class="dark-theme">
-    <div class="bg-grid"></div>
-    <div class="bg-glow bg-glow-1"></div>
-    <div class="bg-glow bg-glow-2"></div>
-    <div class="bg-glow bg-glow-3"></div>
-
-    <div class="container">
-        <div class="header">
-            <div class="header-left">
-                <div class="logo-mark">
-                    <i class="fa-solid fa-person-running"></i>
-                </div>
-                <div class="header-text">
-                    <h1 class="title">HNS-Players</h1>
-                    <p class="subtitle">Counter-Strike 1.6 · База данных игроков</p>
-                    <div class="header-meta">
-                        <span class="header-updated"><i class="fas fa-refresh"></i> БД обновлена: <span
-                                id="dbLastUpdated">...</span></span>
-                    </div>
-                </div>
-            </div>
-            <div class="header-buttons">
-                <button class="header-btn stats-toggle" id="statsToggle" title="">
-                    <i class="fas fa-chart-pie"></i>
-                    <span class="btn-tooltip">Статистика</span>
-                </button>
-                <button class="header-btn faq-toggle" id="faqToggle" title="">
-                    <i class="fas fa-book-open"></i>
-                    <span class="btn-tooltip">FAQ</span>
-                </button>
-                <button class="header-btn changelog-toggle" id="changelogToggle" title="">
-                    <i class="fas fa-clock-rotate-left"></i>
-                    <span class="btn-tooltip">Обновления</span>
-                </button>
-                <button class="header-btn theme-toggle" id="themeToggle" title="">
-                    <i class="fas fa-moon"></i>
-                    <span class="btn-tooltip">Тема</span>
-                </button>
-            </div>
-        </div>
-
-        <div class="search-container">
-            <div class="search-wrapper">
-                <i class="fas fa-search search-icon"></i>
-                <input type="text" id="searchInput" placeholder="Поиск по нику, Steam ID (2/64), читам или описанию..."
-                    maxlength="50" />
-                <div id="searchCounter" class="search-counter">0/50</div>
-            </div>
-            <div class="search-actions">
-                <button id="sortToggle" class="action-btn" type="button" title="Сортировка">
-                    <i class="fas fa-sliders"></i>
-                </button>
-                <button id="resetSortTable" class="action-btn" type="button" title="Сбросить сортировку">
-                    <i class="fas fa-arrow-rotate-left"></i>
-                </button>
-                <button id="clearSearch" class="action-btn action-btn-danger" type="button" aria-label="Очистить поиск">
-                    <i class="fas fa-xmark"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="table-container">
-            <div class="table-glow"></div>
-            <table id="playersTable">
+<div class="table-container" role="region" aria-label="Игроки, доступна горизонтальная прокрутка" tabindex="0"><table id="playersTable">
                 <thead>
                     <tr>
-                        <th><i class="fas fa-user"></i> <span>Никнейм</span></th>
-                        <th><i class="fab fa-steam"></i> <span>Steam ID</span></th>
-                        <th><i class="fas fa-bug"></i> <span>Читы</span></th>
+                        <th aria-sort="none"><button type="button" class="column-sort" data-column-sort="nickname"><span>Никнейм</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th>
+                        <th aria-sort="none"><button type="button" class="column-sort" data-column-sort="steam"><span>Steam ID</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th>
+                        <th><span>Читы</span></th>
                         <th><i class="fas fa-align-left"></i> <span>Описание</span></th>
                         <th><i class="fas fa-earth-europe"></i> <span>Страна</span></th>
                     </tr>
@@ -95,19 +22,7 @@
                         </td>
                     </tr>
                 </tbody>
-            </table>
-        </div>
-
-        <div id="stats" class="stats-bar">
-            <div class="stats-bar-inner">
-                <i class="fas fa-database"></i>
-                <span>Найдено игроков:</span>
-                <span id="playersCount" class="stats-count">0</span>
-                <span id="twinksCount" class="stats-twinks"></span>
-            </div>
-        </div>
-    </div>
-
+            </table></div><div class="table-footer"><div id="stats" class="stats-bar" aria-live="polite"><div class="stats-bar-inner"><span>Найдено игроков:</span><span id="playersCount" class="stats-count">0</span><span id="twinksCount" class="stats-twinks"></span></div></div><nav id="pagination" class="pagination" aria-label="Страницы каталога"></nav></div></section></main>
     <!-- Stats Modal -->
     <div class="modal-overlay" id="statsModal">
         <div class="modal-content modal-stats">
@@ -208,81 +123,4 @@
         </div>
     </div>
 
-    <!-- Sort Modal -->
-    <div class="modal-overlay" id="sortModal">
-        <div class="modal-content modal-sort">
-            <button class="modal-close" id="closeSortModal" aria-label="Закрыть">
-                <i class="fas fa-xmark"></i>
-            </button>
-            <h2 class="modal-title">
-                <i class="fas fa-sliders"></i>
-                Сортировка и фильтры
-            </h2>
-            <div class="modal-body">
-                <div class="sort-group">
-                    <label for="hackFilter"><i class="fas fa-bug"></i> Чит или его функция:</label>
-                    <select id="hackFilter" class="sort-select">
-                        <option value="">Не важно</option>
-                        <option value="none-first">Сначала не читеры</option>
-                        <option value="none-only">Только не читеры</option>
-                    </select>
-                </div>
-                <div class="sort-group">
-                    <label for="descFilter"><i class="fas fa-align-left"></i> Описание:</label>
-                    <select id="descFilter" class="sort-select">
-                        <option value="">Не важно</option>
-                        <option value="none-first">Сначала отсутствует</option>
-                        <option value="none-only">Только отсутствует</option>
-                        <option value="present-first">Сначала присутствует</option>
-                        <option value="present-only">Только присутствует</option>
-                    </select>
-                </div>
-                <div class="sort-group">
-                    <label for="alphaSort"><i class="fas fa-arrow-down-a-z"></i> Алфавит по нику:</label>
-                    <select id="alphaSort" class="sort-select">
-                        <option value="">Не важно</option>
-                        <option value="asc">от А до Я (по)</option>
-                        <option value="desc">от Я до А (против)</option>
-                    </select>
-                </div>
-                <div class="sort-group">
-                    <label for="countryFilter"><i class="fas fa-earth-europe"></i> Страна проживания:</label>
-                    <select id="countryFilter" class="sort-select">
-                        <option value="">Не важно</option>
-                    </select>
-                </div>
-                <div class="sort-group checkbox-group">
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="exactSteamId" checked>
-                        <span class="checkbox-custom"></span>
-                        <span class="checkbox-text">Точное совпадение SteamID при поиске</span>
-                    </label>
-                </div>
-                <div class="sort-actions">
-                    <button id="applySortBtn" class="apply-sort-btn">
-                        <i class="fas fa-check"></i>
-                        Применить
-                    </button>
-                    <button id="resetSortBtn" class="reset-sort-btn">
-                        <i class="fas fa-arrow-rotate-left"></i>
-                        Сбросить
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <a href="https://t.me/originalHNS" target="_blank" rel="noopener noreferrer" class="source-button" title="Источник">
-        <i class="fab fa-telegram-plane"></i>
-        <span class="source-label">Источник</span>
-    </a>
-
-    <button class="scroll-top-btn" id="scrollTopBtn" title="" aria-label="Наверх">
-        <i class="fas fa-arrow-up"></i>
-    </button>
-
-    <script src="JS/database.js"></script>
-    <script src="JS/scripts.js"></script>
-</body>
-
-</html>
+<button class="scroll-top-btn" id="scrollTopBtn" aria-label="Наверх"><i class="fas fa-arrow-up" aria-hidden="true"></i></button><script src="locales/en.js?v=2"></script><script src="JS/i18n.js?v=2"></script><script src="JS/avatars.js?v=2"></script><script src="JS/database.js?v=2"></script><script src="JS/scripts.js?v=3"></script><script src="JS/refinements.js?v=2"></script></body></html>

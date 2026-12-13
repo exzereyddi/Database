@@ -1,0 +1,3 @@
+body[data-design="r2-01"].dark-theme{--canvas:#131316;--surface:#1b1b20;--surface-2:#24242b;--ink:#efedf5;--muted:#a8a5b6;--line:#34323f;--accent:#b5a0ef;--on-accent:#1b132e;--success:#8fcbae;--danger:#f1a4ac;--danger-soft:#3c252c;--corner:10px;--selection:#24242b;color-scheme:dark;}
+body[data-design="r2-01"].light-theme{--canvas:#f4f2f8;--surface:#ffffff;--surface-2:#ece8f3;--ink:#282235;--muted:#746b82;--line:#dcd5e6;--accent:#685096;--on-accent:#ffffff;--success:#36775c;--danger:#a74453;--danger-soft:#f8e6e9;--corner:10px;--selection:#ece8f3;color-scheme:light;}
+.quick-tabs button.selected{background:var(--selection);border-color:var(--accent);color:var(--accent)}
